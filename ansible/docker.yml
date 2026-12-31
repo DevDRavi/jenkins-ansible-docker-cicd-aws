@@ -1,0 +1,23 @@
+---
+# Installs Docker on the AGENTS only (the website container runs there, not on the master).
+- name: Install Docker on agents
+  hosts: agents
+  become: true
+  tasks:
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: docker.io          # Ubuntu's own package, works on every Ubuntu version
+        state: present
+        update_cache: true
+
+    - name: Start and enable Docker
+      ansible.builtin.systemd:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Allow ubuntu user to run docker without sudo
+      ansible.builtin.user:
+        name: ubuntu             # the user Jenkins connects as
+        groups: docker
+        append: true             # keep the user's existing groups

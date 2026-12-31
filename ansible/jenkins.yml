@@ -1,0 +1,37 @@
+---
+# Installs Jenkins (LTS) on the MASTER only, from the official Jenkins apt repository.
+- name: Install Jenkins on master
+  hosts: master
+  become: true
+  tasks:
+    - name: Create keyrings directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download Jenkins repo signing key
+      ansible.builtin.get_url:
+        # NOTE: Jenkins rotates this key from time to time.
+        # If this URL fails, check https://www.jenkins.io/doc/book/installing/linux/ for the current key.
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+        dest: /etc/apt/keyrings/jenkins-keyring.asc
+        mode: "0644"
+
+    - name: Add Jenkins apt repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/jenkins.list
+        content: |
+          deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/
+
+    - name: Install Jenkins
+      ansible.builtin.apt:
+        name: jenkins
+        state: present
+        update_cache: true
+
+    - name: Start and enable Jenkins
+      ansible.builtin.systemd:
+        name: jenkins
+        state: started
+        enabled: true            # start automatically after a reboot

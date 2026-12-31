@@ -1,0 +1,18 @@
+---
+# Installs Java 21 on ALL machines (master + agents).
+# Jenkins and the Jenkins agent program both run on Java, so this must be done first.
+- name: Install Java on all machines
+  hosts: all
+  become: true            # run as root (sudo)
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600   # skip the update if it was done in the last hour
+
+    - name: Install Java 21 and fontconfig
+      ansible.builtin.apt:
+        name:
+          - openjdk-21-jre-headless
+          - fontconfig           # Jenkins needs it for rendering some UI parts
+        state: present
